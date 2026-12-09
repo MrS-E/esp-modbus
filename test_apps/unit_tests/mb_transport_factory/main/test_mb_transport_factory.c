@@ -28,6 +28,10 @@ extern "C" {
 
 static test_factory_spy_t s_spy;
 
+// The object layer uses the incoming context as the parent of the created object and
+// requires it to be not NULL to register the default command handlers.
+static int s_dummy_parent;
+
 /* ----------------------- Helpers ------------------------------------------*/
 
 // Fills a serial communication info structure for the given mode.
@@ -58,7 +62,7 @@ TEST(mb_transport_factory_master, custom_factory_forwards_args_and_wires_transpo
 {
     mb_communication_info_t comm_info = {0};
     test_fill_comm_info(&comm_info, MB_RTU);
-    void *obj = NULL;
+    void *obj = &s_dummy_parent;
     mb_base_t *base = NULL;
 
     test_custom_transport_init(&s_spy, TEST_FACTORY_SUCCEED, MB_ENOERR);
@@ -68,6 +72,7 @@ TEST(mb_transport_factory_master, custom_factory_forwards_args_and_wires_transpo
     TEST_ASSERT_EQUAL(1, s_spy.factory_calls);
     TEST_ASSERT_EQUAL_PTR(&comm_info, s_spy.seen_comm_info);
     TEST_ASSERT_EQUAL_PTR(&s_spy, s_spy.seen_user_ctx);
+    TEST_ASSERT_EQUAL_PTR(&s_dummy_parent, s_spy.seen_parent);
     TEST_ASSERT_EQUAL(1, s_spy.get_tx_calls);
     TEST_ASSERT_EQUAL(1, s_spy.get_rx_calls);
     TEST_ASSERT_EQUAL_PTR(&((test_custom_transp_t *)base->transp_obj)->port, base->port_obj);
@@ -80,7 +85,7 @@ TEST(mb_transport_factory_master, custom_factory_lifecycle_calls_frm_start_stop_
 {
     mb_communication_info_t comm_info = {0};
     test_fill_comm_info(&comm_info, MB_RTU);
-    void *obj = NULL;
+    void *obj = &s_dummy_parent;
     mb_base_t *base = NULL;
 
     test_custom_transport_init(&s_spy, TEST_FACTORY_SUCCEED, MB_ENOERR);
@@ -98,7 +103,7 @@ TEST(mb_transport_factory_master, null_factory_falls_back_to_stock_rtu_transport
 {
     mb_communication_info_t comm_info = {0};
     test_fill_comm_info(&comm_info, MB_RTU);
-    void *obj = NULL;
+    void *obj = &s_dummy_parent;
     mb_base_t *base = NULL;
 
     TEST_ASSERT_EQUAL(MB_ENOERR, mbm_rtu_create_with_transport(&comm_info, &obj, NULL, NULL));
@@ -301,7 +306,7 @@ TEST(mb_transport_factory_slave, custom_factory_forwards_args_and_wires_transpor
 {
     mb_communication_info_t comm_info = {0};
     test_fill_comm_info(&comm_info, MB_RTU);
-    void *obj = NULL;
+    void *obj = &s_dummy_parent;
     mb_base_t *base = NULL;
 
     test_custom_transport_init(&s_spy, TEST_FACTORY_SUCCEED, MB_ENOERR);
@@ -311,6 +316,7 @@ TEST(mb_transport_factory_slave, custom_factory_forwards_args_and_wires_transpor
     TEST_ASSERT_EQUAL(1, s_spy.factory_calls);
     TEST_ASSERT_EQUAL_PTR(&comm_info, s_spy.seen_comm_info);
     TEST_ASSERT_EQUAL_PTR(&s_spy, s_spy.seen_user_ctx);
+    TEST_ASSERT_EQUAL_PTR(&s_dummy_parent, s_spy.seen_parent);
     TEST_ASSERT_EQUAL(1, s_spy.get_tx_calls);
     TEST_ASSERT_EQUAL(0, s_spy.get_rx_calls);
     TEST_ASSERT_EQUAL_PTR(&((test_custom_transp_t *)base->transp_obj)->port, base->port_obj);
@@ -323,7 +329,7 @@ TEST(mb_transport_factory_slave, custom_factory_lifecycle_calls_frm_start_stop_d
 {
     mb_communication_info_t comm_info = {0};
     test_fill_comm_info(&comm_info, MB_RTU);
-    void *obj = NULL;
+    void *obj = &s_dummy_parent;
     mb_base_t *base = NULL;
 
     test_custom_transport_init(&s_spy, TEST_FACTORY_SUCCEED, MB_ENOERR);
@@ -341,7 +347,7 @@ TEST(mb_transport_factory_slave, null_factory_falls_back_to_stock_rtu_transport)
 {
     mb_communication_info_t comm_info = {0};
     test_fill_comm_info(&comm_info, MB_RTU);
-    void *obj = NULL;
+    void *obj = &s_dummy_parent;
     mb_base_t *base = NULL;
 
     TEST_ASSERT_EQUAL(MB_ENOERR, mbs_rtu_create_with_transport(&comm_info, &obj, NULL, NULL));
